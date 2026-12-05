@@ -21,6 +21,12 @@ buildscript {
           }
         }
         mavenLocal()
+        {{#ci}}
+        maven {
+            url = "https://maven-central.storage-download.googleapis.com/maven2/"
+            mavenContent { releasesOnly() }
+        }
+        {{/ci}}
         mavenCentral()
         gradlePluginPortal()
         {{#casServer}}
@@ -72,6 +78,12 @@ repositories {
       }
     }
     mavenLocal()
+    {{#ci}}
+    maven {
+        url = "https://maven-central.storage-download.googleapis.com/maven2/"
+        mavenContent { releasesOnly() }
+    }
+    {{/ci}}
     mavenCentral()
     maven { url = 'https://oss.sonatype.org/content/repositories/releases' }
     maven {

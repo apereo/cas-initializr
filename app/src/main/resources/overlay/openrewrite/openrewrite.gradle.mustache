@@ -1,5 +1,11 @@
 initscript {
     repositories {
+        {{#ci}}
+        maven {
+            url = "https://maven-central.storage-download.googleapis.com/maven2/"
+            mavenContent { releasesOnly() }
+        }
+        {{/ci}}
         mavenCentral()
         gradlePluginPortal()
     }
@@ -19,6 +25,12 @@ rootProject {
         if (repositories.isEmpty()) {
             repositories {
                 mavenLocal()
+                {{#ci}}
+                maven {
+                    url = "https://maven-central.storage-download.googleapis.com/maven2/"
+                    mavenContent { releasesOnly() }
+                }
+                {{/ci}}
                 mavenCentral()
             }
         }

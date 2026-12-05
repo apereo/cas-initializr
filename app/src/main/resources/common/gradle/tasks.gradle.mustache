@@ -16,6 +16,12 @@ import java.security.*
 buildscript {
     repositories {
         mavenLocal()
+        {{#ci}}
+        maven {
+            url = "https://maven-central.storage-download.googleapis.com/maven2/"
+            mavenContent { releasesOnly() }
+        }
+        {{/ci}}
         mavenCentral()
         gradlePluginPortal()
         maven {
