@@ -63,11 +63,17 @@ if [[ $? -ne 0 ]]; then
   helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
 
   kubectl create namespace ingress-nginx || true
+  controller_options=()
+  if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+    # Work around AppArmor denying the NGINX reload signal on the hosted k3s runner.
+    controller_options+=(--set controller.podSecurityContext.appArmorProfile.type=Unconfined)
+  fi
   # install with some options that we don't necessarily need here but may be important in some deployments
   # proxy-buffer-size is needed for nginx to handle large OIDC related headers and avoids 502 error from nginx
   # use-forwarded-headers is needed if your ingress controller is behind another proxy, should be false if not behind another proxy
   # enable-underscores-in-headers is important if you are trying to use a header with an underscore from another proxy
   helm upgrade --install --namespace ingress-nginx ingress-nginx ingress-nginx/ingress-nginx \
+    "${controller_options[@]}" \
     --set controller.config.enable-underscores-in-headers= \
     --set controller.config.use-forwarded-headers= \
     --set controller.config.proxy-buffer-size=16k \
