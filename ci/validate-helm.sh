@@ -73,11 +73,19 @@ if [[ $? -ne 0 ]]; then
     --set controller.config.proxy-buffer-size=16k \
     --set "controller.extraArgs.enable-ssl-passthrough="
 
-
-  kubectl wait --namespace ingress-nginx \
-    --for condition=ready pod \
-    --selector=app.kubernetes.io/component=controller \
-    --timeout=120s
+  controller_pods=(--namespace ingress-nginx --selector=app.kubernetes.io/component=controller)
+  kubectl wait --for condition=ready pod "${controller_pods[@]}" --timeout=120s || {
+    wait_status=$?
+    echo "Ingress controller readiness check failed. Describing controller pods:"
+    kubectl describe pods "${controller_pods[@]}" || true
+    echo "Events in the ingress-nginx namespace:"
+    kubectl get events --namespace ingress-nginx --sort-by=.metadata.creationTimestamp || true
+    echo "Current ingress controller container logs:"
+    kubectl logs "${controller_pods[@]}" --all-containers --prefix --tail=200 || true
+    echo "Previous ingress controller container logs:"
+    kubectl logs "${controller_pods[@]}" --all-containers --prefix --tail=200 --previous || true
+    exit "$wait_status"
+  }
 fi
 set -e
 
