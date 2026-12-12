@@ -36,10 +36,14 @@ jobs:
         with:
           java-version: ${{ env.JDK_CURRENT }}
           distribution: ${{ env.JDK_DISTRO }}
-      - name: Build Initializr
-        run: ./gradlew --configure-on-demand --no-daemon clean build -x test -x javadoc -x check --parallel
-      - name: Validate Initializr
+      - name: Build and validate Initializr
         run: ./ci/validate-initializr.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: initializr-jar
+          path: app/build/libs/app.jar
+          if-no-files-found: error
+          compression-level: 0
   ##########################################################################
   latest-versions-cas:
     name: CAS Latest Versions
@@ -104,6 +108,9 @@ jobs:
           distribution: ${{ env.JDK_DISTRO }}
       - name: Fetch Overlay
         if: ${{ matrix.versions.sync == true && github.event_name == 'push' && env.GH_TOKEN != null }}
+        env:
+          # Generate the public template with the same repositories as an ordinary download.
+          CI: 'false'
         run: |
           ./ci/validate-cas-overlay.sh --fetch-only \
               --cas ${{ matrix.versions.version }} \
@@ -138,10 +145,15 @@ jobs:
         with:
           java-version: ${{ env.JDK_CURRENT }}
           distribution: ${{ env.JDK_DISTRO }}
+      - uses: actions/download-artifact@v8
+        if: ${{ matrix.versions.validate == true }}
+        with:
+          name: initializr-jar
+          path: app/build/libs
       - name: Fetch CAS Overlay / ${{ matrix.jvmVendor }}
         if: ${{ matrix.versions.validate == true }}
         run: |
-          ./ci/validate-cas-overlay.sh --fetch-only \
+          ./ci/validate-cas-overlay.sh --fetch-only --prebuilt-initializr \
             --cas ${{ matrix.versions.version }} \
             --apache-tomcat ${{ matrix.versions.tomcat-version }} \
             --jvm-vendor ${{ matrix.jvmVendor }}
@@ -297,6 +309,9 @@ jobs:
           distribution: ${{ env.JDK_DISTRO }}
       - name: Fetch Overlay
         if: ${{ matrix.versions.sync == true && github.event_name == 'push' && env.GH_TOKEN != null }}
+        env:
+          # Generate the public template with the same repositories as an ordinary download.
+          CI: 'false'
         run: |
           ./ci/validate-cas-configserver-overlay.sh --fetch-only \
             --cas ${{ matrix.versions.version }} \

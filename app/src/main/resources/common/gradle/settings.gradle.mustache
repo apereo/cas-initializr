@@ -1,3 +1,15 @@
+{{#ci}}
+pluginManagement {
+    repositories {
+        maven {
+            url = "https://maven-central.storage-download.googleapis.com/maven2/"
+            mavenContent { releasesOnly() }
+        }
+        gradlePluginPortal()
+    }
+}
+
+{{/ci}}
 plugins {
     id "org.gradle.toolchains.foojay-resolver-convention" version "${gradleFoojayPluginVersion}"
 }

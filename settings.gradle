@@ -1,3 +1,13 @@
+pluginManagement {
+    repositories {
+        maven {
+            url = "https://maven-central.storage-download.googleapis.com/maven2/"
+            mavenContent { releasesOnly() }
+        }
+        gradlePluginPortal()
+    }
+}
+
 rootProject.name = 'cas-initializr'
 include "app"
 if (!providers.systemProperty("skipUI").isPresent()) {

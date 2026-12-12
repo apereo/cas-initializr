@@ -63,21 +63,35 @@ if [[ $? -ne 0 ]]; then
   helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
 
   kubectl create namespace ingress-nginx || true
+  controller_options=()
+  if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+    # Work around AppArmor denying the NGINX reload signal on the hosted k3s runner.
+    controller_options+=(--set controller.podSecurityContext.appArmorProfile.type=Unconfined)
+  fi
   # install with some options that we don't necessarily need here but may be important in some deployments
   # proxy-buffer-size is needed for nginx to handle large OIDC related headers and avoids 502 error from nginx
   # use-forwarded-headers is needed if your ingress controller is behind another proxy, should be false if not behind another proxy
   # enable-underscores-in-headers is important if you are trying to use a header with an underscore from another proxy
   helm upgrade --install --namespace ingress-nginx ingress-nginx ingress-nginx/ingress-nginx \
+    "${controller_options[@]}" \
     --set controller.config.enable-underscores-in-headers= \
     --set controller.config.use-forwarded-headers= \
     --set controller.config.proxy-buffer-size=16k \
     --set "controller.extraArgs.enable-ssl-passthrough="
 
-
-  kubectl wait --namespace ingress-nginx \
-    --for condition=ready pod \
-    --selector=app.kubernetes.io/component=controller \
-    --timeout=120s
+  controller_pods=(--namespace ingress-nginx --selector=app.kubernetes.io/component=controller)
+  kubectl wait --for condition=ready pod "${controller_pods[@]}" --timeout=120s || {
+    wait_status=$?
+    echo "Ingress controller readiness check failed. Describing controller pods:"
+    kubectl describe pods "${controller_pods[@]}" || true
+    echo "Events in the ingress-nginx namespace:"
+    kubectl get events --namespace ingress-nginx --sort-by=.metadata.creationTimestamp || true
+    echo "Current ingress controller container logs:"
+    kubectl logs "${controller_pods[@]}" --all-containers --prefix --tail=200 || true
+    echo "Previous ingress controller container logs:"
+    kubectl logs "${controller_pods[@]}" --all-containers --prefix --tail=200 --previous || true
+    exit "$wait_status"
+  }
 fi
 set -e
 

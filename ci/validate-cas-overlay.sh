@@ -3,6 +3,7 @@
 source ./ci/functions.sh
 
 FETCH_OVERLAY="false"
+PREBUILT_INITIALIZR="false"
 BUILD_ONLY="false"
 APP_SERVER="tomcat"
 JVM_VENDOR=""
@@ -17,6 +18,10 @@ while (( "$#" )); do
         ;;
     --fetch-only)
         FETCH_OVERLAY="true"
+        shift 1
+        ;;
+    --prebuilt-initializr)
+        PREBUILT_INITIALIZR="true"
         shift 1
         ;;
     --cas)
@@ -51,7 +56,7 @@ CAS_MINOR_VERSION=`echo $CAS_VERSION | cut -d. -f2`
 CAS_PATCH_VERSION=`echo $CAS_VERSION | cut -d. -f3`
 CAS_SECURITY_VERSION=`echo $CAS_VERSION | cut -d. -f4`
 
-if [[ "${FETCH_OVERLAY}" == "true" ]]; then
+if [[ "${FETCH_OVERLAY}" == "true" && "${PREBUILT_INITIALIZR}" == "false" ]]; then
   printgreen "Building CAS Initializr to fetch overlay ${CAS_VERSION}"
   if ! ./gradlew --configure-on-demand --no-daemon -DskipUI=true \
     clean build -x test -x javadoc -x check --parallel -q; then

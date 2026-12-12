@@ -276,6 +276,7 @@ public abstract class TemplatedProjectContributor implements ProjectContributor 
 
         var type = project.getBuildSystem().id();
         templateVariables.put("type", type);
+        templateVariables.put("ci", Boolean.parseBoolean(System.getenv("CI")));
 
         properties.getSupportedVersions()
                 .stream()
