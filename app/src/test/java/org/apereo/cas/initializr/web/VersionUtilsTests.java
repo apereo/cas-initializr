@@ -11,4 +11,11 @@ public class VersionUtilsTests {
         assertNotNull(VersionUtils.parse("6.6.15.1"));
         assertNotNull(VersionUtils.parse("8.10"));
     }
+
+    @Test
+    void verifyDocumentationVersion() {
+        assertEquals("development", VersionUtils.getDocumentationVersion("master"));
+        assertEquals("8.0.x", VersionUtils.getDocumentationVersion("8.0"));
+        assertEquals("7.3.x", VersionUtils.getDocumentationVersion(VersionUtils.getBranchName("7.3.9")));
+    }
 }

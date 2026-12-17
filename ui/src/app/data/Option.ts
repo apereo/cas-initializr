@@ -91,5 +91,6 @@ export interface ApiOptions {
     openRewriteSupported: Option;
     commandlineShellSupported: Option;
     sbomSupported: Option;
+    agentGuidanceSupported: Option;
     deploymentType: Option;
 }

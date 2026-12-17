@@ -10,6 +10,7 @@ import org.apereo.cas.overlay.casserver.buildsystem.CasOverlayBuildSystem;
 import org.apereo.cas.overlay.casserver.buildsystem.CasOverlayGradleBuild;
 import org.apereo.cas.overlay.casserver.contrib.CasOverlayConfigurationDirectoriesContributor;
 import org.apereo.cas.overlay.casserver.contrib.CasOverlayLoggingConfigurationContributor;
+import org.apereo.cas.overlay.casserver.contrib.agents.CasOverlayAgentGuidanceContributor;
 import org.apereo.cas.overlay.casserver.contrib.helm.CasOverlayHelmContributor;
 import org.apereo.cas.overlay.casserver.contrib.puppeteer.CasOverlayPuppeteerContributor;
 import org.apereo.cas.overlay.casserver.contrib.terraform.CasOverlayTerraformAwsAppRunnerContributor;
@@ -51,6 +52,11 @@ public class CasOverlayProjectGenerationConfiguration {
     @Bean
     public CasOverlayPuppeteerContributor casOverlayPuppeteerContributor() {
         return new CasOverlayPuppeteerContributor(applicationContext);
+    }
+
+    @Bean
+    public CasOverlayAgentGuidanceContributor casOverlayAgentGuidanceContributor() {
+        return new CasOverlayAgentGuidanceContributor(applicationContext);
     }
 
     @Bean

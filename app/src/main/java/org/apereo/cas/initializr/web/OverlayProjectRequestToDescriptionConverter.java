@@ -155,6 +155,7 @@ public class OverlayProjectRequestToDescriptionConverter implements ProjectReque
         description.setCommandlineShellSupported(getBooleanParameter(request, "commandlineShellSupported", Boolean.TRUE));
         description.setOpenRewriteSupported(getBooleanParameter(request, "openRewriteSupported", Boolean.TRUE));
         description.setSbomSupported(getBooleanParameter(request, "sbomSupported", Boolean.TRUE));
+        description.setAgentGuidanceSupported(getBooleanParameter(request, "agentGuidanceSupported", Boolean.TRUE));
         
         description.setTerraformAwsAppRunner(getBooleanParameter(request, "terraformAwsAppRunner", Boolean.FALSE));
         description.setTerraformAzureContainerApps(getBooleanParameter(request, "terraformAzureContainerApps", Boolean.FALSE));

@@ -77,7 +77,7 @@ Key boolean variables injected per version (used for conditional blocks in templ
 - `gradleVersion<N>` (e.g. `gradleVersion9`) — exact Gradle major match; `gradleVersion<N>Compatible` (e.g. `gradleVersion9Compatible`) — cumulative (>= N)
 - `casServer` / `configServer` — overlay type flag
 - `appName` — `"cas"` for CAS overlay, `"casconfigserver"` for config server overlay
-- `dockerSupported`, `helmSupported`, `herokuSupported`, `puppeteerSupported`, `nativeImageSupported`, `githubActionsSupported`, `openRewriteSupported`, `sbomSupported`, `shellSupported` — feature flags from the HTTP request
+- `dockerSupported`, `helmSupported`, `herokuSupported`, `puppeteerSupported`, `nativeImageSupported`, `githubActionsSupported`, `openRewriteSupported`, `sbomSupported`, `shellSupported`, `agentGuidanceSupported` — feature flags from the HTTP request
 - `terraformAwsAppRunner`, `terraformAzureContainerApps`, `terraformGcpCloudRun` — Terraform cloud platform flags
 - `deploymentTypeIsJar`, `deploymentTypeIsWar` — deployment packaging booleans
 - `archiveInfoDirectoryName` — `BOOT-INF` (JAR) or `WEB-INF` (WAR); `archiveFileName` — e.g. `cas.war` or `cas.jar`
@@ -91,6 +91,7 @@ Beyond standard Spring Initializr parameters (`dependencies`, `type`, `bootVersi
 - `casVersion` — override resolved CAS version
 - `dockerSupported`, `helmSupported`, `herokuSupported`, `puppeteerSupported`, `nativeImageSupported`, `openRewriteSupported`, `sbomSupported`, `githubActionsSupported`, `commandlineShellSupported` (all boolean, default `true` except `nativeImageSupported`)
 - `terraformAwsAppRunner`, `terraformAzureContainerApps`, `terraformGcpCloudRun` (all boolean, default `false`)
+- `agentGuidanceSupported` (boolean, default `true`) — adds `AGENTS.md`, `CLAUDE.md` and `.claude/skills` for AI coding agents (CAS 8+ only)
 - `deploymentType` — `EXECUTABLE` (default), `WEB`, or `JAR`
 - `dependencyCoordinates` — raw `groupId:artifactId[:version]` coordinates added beyond the metadata lookup
 
@@ -101,6 +102,7 @@ Beyond standard Spring Initializr parameters (`dependencies`, `type`, `bootVersi
 | `app/src/main/resources/application-initializr.yml` | Supported CAS version matrix (expanded from `gradle.properties`) |
 | `app/src/main/resources/overlay/` | Mustache templates for generated overlays |
 | `app/src/main/resources/overlay/terraform/{aws,azure,gcp}/` | Terraform templates for AWS App Runner, Azure Container Apps, GCP Cloud Run |
+| `app/src/main/resources/overlay/agents/` | AI agent guidance templates (`CasOverlayAgentGuidanceContributor`): version-aware through `docsVersion` (`master` → `development`, else `<branch>.x`), `casVersion81OrAbove`/`casVersion82OrAbove` for documentation and MCP features, and `casMcpServer` (the `cas-overlay-mcp` skill is written only when `cas-server-support-mcp` is requested; each skill template is listed in the contributor, not matched by a pattern). Name only documented settings, tasks, pages and tools that exist in every CAS version a template covers; `ci/validate-cas-overlay.sh --agent-guidance` checks the files and that no template tags are left |
 | `app/src/main/resources/configserver-overlay/` | Config-server-specific overlay templates |
 | `app/src/main/resources/common/` | Shared templates used by both overlay types (Gradle build, GitHub workflows, Heroku, etc.) |
 | `app/src/main/resources/META-INF/spring.factories` | Contributor/BuildSystem discovery |
@@ -120,7 +122,7 @@ Beyond standard Spring Initializr parameters (`dependencies`, `type`, `bootVersi
 ./gradlew :app:test
 ```
 
-Only one test class exists (`VersionUtilsTests`); production validation is primarily done via CI integration scripts in `ci/`.
+Only one test class exists (`VersionUtilsTests`, on the JUnit Platform); production validation is primarily done via CI integration scripts in `ci/`. UI unit tests live next to their sources (`ui/src/app/data/*.test.ts`).
 
 ## Actuator Endpoints (exposed without auth)
 

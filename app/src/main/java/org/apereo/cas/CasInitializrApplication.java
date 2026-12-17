@@ -104,8 +104,9 @@ public class CasInitializrApplication {
     }
 
     @Bean
-    public InitializrMetadataFetcher casOverlayInitializrMetadataFetcher(final MongoTemplate mongoTemplate) {
-        return new CasOverlayInitializrMetadataFetcher(mongoTemplate);
+    public InitializrMetadataFetcher casOverlayInitializrMetadataFetcher(final MongoTemplate mongoTemplate,
+                                                                        final CasInitializrProperties properties) {
+        return new CasOverlayInitializrMetadataFetcher(mongoTemplate, properties);
     }
 
     @Bean

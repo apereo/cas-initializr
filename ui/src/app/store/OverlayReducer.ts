@@ -61,6 +61,7 @@ export const OverlaySlice = createSlice({
         helmSupported: 'false',
         herokuSupported: 'false',
         sbomSupported: 'true',
+        agentGuidanceSupported: 'true',
         deploymentType: 'executable',
         terraformAwsAppRunner: 'false',
         terraformGcpCloudRun: 'false',
@@ -91,6 +92,7 @@ export const OverlaySlice = createSlice({
                 helmSupported,
                 herokuSupported,
                 sbomSupported,
+                agentGuidanceSupported,
                 puppeteerSupported,
                 githubActionsSupported,
                 nativeImageSupported,
@@ -117,6 +119,7 @@ export const OverlaySlice = createSlice({
             state.helmSupported = helmSupported;
             state.herokuSupported = herokuSupported;
             state.sbomSupported = sbomSupported;
+            state.agentGuidanceSupported = agentGuidanceSupported;
             state.puppeteerSupported = puppeteerSupported;
             state.githubActionsSupported = githubActionsSupported;
             state.nativeImageSupported = nativeImageSupported;

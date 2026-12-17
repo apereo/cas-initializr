@@ -16,6 +16,7 @@ export interface Overlay {
     helmSupported: string;
     herokuSupported: string;
     sbomSupported: string;
+    agentGuidanceSupported: string;
     puppeteerSupported: string;
     githubActionsSupported: string;
     nativeImageSupported: string;

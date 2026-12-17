@@ -204,7 +204,8 @@ jobs:
             ./ci/validate-cas-overlay.sh --fetch-only \
               --cas ${{ matrix.versions.version }} \
               --apache-tomcat ${{ matrix.versions.tomcat-version }} \
-              --app-server "$app"
+              --app-server "$app" \
+              --agent-guidance
           
             echo "Validating CAS Overlay with application server: $app"
             ./ci/validate-cas-overlay.sh \

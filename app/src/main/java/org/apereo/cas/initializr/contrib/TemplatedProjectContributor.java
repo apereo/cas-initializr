@@ -359,6 +359,7 @@ public abstract class TemplatedProjectContributor implements ProjectContributor 
             templateVariables.put("puppeteerSupported", getOverlayProjectDescription().isPuppeteerSupported());
             templateVariables.put("openRewriteSupported", getOverlayProjectDescription().isOpenRewriteSupported());
             templateVariables.put("shellSupported", getOverlayProjectDescription().isCommandlineShellSupported());
+            templateVariables.put("agentGuidanceSupported", getOverlayProjectDescription().isAgentGuidanceSupported());
             templateVariables.put("casServer", Boolean.TRUE);
             templateVariables.put("appName", "cas");
         }

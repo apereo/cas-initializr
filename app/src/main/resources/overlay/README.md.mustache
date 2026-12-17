@@ -124,6 +124,18 @@ The following defaults are assumed:
 You may of course need to make adjustments to account for your specific environment and deployment settings, URLs, etc.
 {{/puppeteerSupported}}
 
+{{#agentGuidanceSupported}}
+{{#casVersion80OrAbove}}
+# AI Agent Guidance
+
+`AGENTS.md` and the skills under `.claude/skills` guide AI coding agents, such as Claude Code, Codex, Cursor or Copilot,
+when they work in this overlay: where settings, service definitions and user interface changes go, how to look them up
+in the documentation of this CAS version instead of guessing, how to upgrade, and which changes to leave to a person.
+`CLAUDE.md` imports `AGENTS.md` for Claude Code. They are plain Markdown files: adjust them to your deployment and keep
+them with the overlay in source control.
+{{/casVersion80OrAbove}}
+{{/agentGuidanceSupported}}
+
 {{#nativeImageSupported}}
 # GraalVM Native Images
 

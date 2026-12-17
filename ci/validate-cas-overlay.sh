@@ -9,6 +9,7 @@ APP_SERVER="tomcat"
 JVM_VENDOR=""
 DEPLOYMENT_TYPE=""
 TERRAFORM=""
+AGENT_GUIDANCE=""
 
 while (( "$#" )); do
     case "$1" in
@@ -48,6 +49,10 @@ while (( "$#" )); do
         TERRAFORM="true"
         shift 1
         ;;
+    --agent-guidance)
+        AGENT_GUIDANCE="true"
+        shift 1
+        ;;
     esac
 done
 
@@ -82,6 +87,10 @@ if [[ "${FETCH_OVERLAY}" == "true" ]]; then
     printgreen "Requesting Terraform cloud providers"
     parameters="${parameters}&terraformAwsAppRunner=true&terraformAzureContainerApps=true&terraformGcpCloudRun=true"
   fi
+  if [ ! -z "${AGENT_GUIDANCE}" ]; then
+    printgreen "Requesting AI agent guidance"
+    parameters="${parameters}&agentGuidanceSupported=true"
+  fi
   
   java -Xdebug -Xrunjdwp:transport=dt_socket,address=5005,server=y,suspend=n -jar ../app/build/libs/app.jar &
   pid=$!
@@ -98,6 +107,29 @@ if [[ "${FETCH_OVERLAY}" == "true" ]]; then
     exit 1
   fi
   kill -9 $pid
+  if [ ! -z "${AGENT_GUIDANCE}" ]; then
+    guidance=(AGENTS.md CLAUDE.md .claude/skills/cas-overlay-settings/SKILL.md .claude/skills/cas-overlay-services/SKILL.md
+      .claude/skills/cas-overlay-ui/SKILL.md .claude/skills/cas-overlay-upgrade/SKILL.md)
+    if [[ ${CAS_MAJOR_VERSION} -ge 8 ]]; then
+      for file in "${guidance[@]}"; do
+        if [[ ! -s "${file}" ]]; then
+          printred "AI agent guidance file ${file} is missing from the CAS overlay"
+          exit 1
+        fi
+      done
+      if [[ -e .claude/skills/cas-overlay-mcp/SKILL.md ]] || grep -q 'cas-overlay-mcp' AGENTS.md; then
+        printred "AI agent guidance names the MCP server skill, but the CAS overlay does not include the MCP server module"
+        exit 1
+      fi
+      if grep -rlE '\{\{|\}\}' "${guidance[@]}"; then
+        printred "AI agent guidance contains unrendered template tags"
+        exit 1
+      fi
+    elif [[ -e AGENTS.md ]]; then
+      printred "AI agent guidance is only generated for CAS 8 and later"
+      exit 1
+    fi
+  fi
   echo -e "CAS overlay is downloaded into directory: " && echo "$PWD"
   [ "$CI" = "true" ] && pkill java
   ls

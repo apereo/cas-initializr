@@ -42,6 +42,8 @@ public class OverlayProjectDescription extends MutableProjectDescription {
 
     private boolean sbomSupported;
 
+    private boolean agentGuidanceSupported;
+
     private boolean terraformAwsAppRunner;
 
     private boolean terraformAzureContainerApps;

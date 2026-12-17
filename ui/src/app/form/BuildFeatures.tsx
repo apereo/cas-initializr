@@ -149,6 +149,12 @@ const BUILD_FEATURES: {
             "Integrates the OpenRewrite Gradle plugin to automate CAS version upgrades using curated recipes that handle dependency updates and build migrations.",
         fieldName: "openRewriteSupported",
     },
+    {
+        title: "AI Agent Guidance",
+        description:
+            "Generates an AGENTS.md and skills that teach AI coding agents to work in this overlay with the documentation of its CAS version: settings, service definitions, user interface, upgrades and, with the MCP server module, connecting to CAS. Requires CAS 8.0 or later.",
+        fieldName: "agentGuidanceSupported",
+    },
 ];
 
 interface BuildFeaturesProps {

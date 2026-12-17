@@ -17,6 +17,16 @@ public class VersionUtils {
         return casBranch[0] + '.' + casBranch[1];
     }
 
+    /**
+     * Gets the folder of the CAS documentation site that documents a CAS branch.
+     *
+     * @param branch the branch of the CAS version, such as {@code 8.0} or {@code master}
+     * @return {@code development} for the master branch, otherwise the branch followed by {@code .x}
+     */
+    public static String getDocumentationVersion(final String branch) {
+        return "master".equals(branch) ? "development" : branch + ".x";
+    }
+
     public static Version parse(String versionText) {
         if (versionText.matches("\\d.\\d-rc-\\d")) {
             versionText = versionText.replaceAll("-rc-\\d", "");

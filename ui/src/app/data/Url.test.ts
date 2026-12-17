@@ -32,3 +32,10 @@ test('restores dependencies from a shared overlay URL', () => {
     window.history.replaceState({}, '', `/?${getOverlayQuery(overlay)}`);
     expect(getOverlayFromQs()).toEqual(overlay);
 });
+
+test('carries the AI agent guidance option in a shared overlay URL', () => {
+    const overlay = { casVersion: 'test-version', agentGuidanceSupported: 'true' } as Overlay;
+    expect(getOverlayQuery(overlay)).toContain('agentGuidanceSupported=true');
+    window.history.replaceState({}, '', `/?${getOverlayQuery(overlay)}`);
+    expect(getOverlayFromQs()).toEqual(overlay);
+});
